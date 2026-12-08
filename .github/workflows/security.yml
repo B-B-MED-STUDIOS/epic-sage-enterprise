@@ -21,7 +21,6 @@ jobs:
           pip-audit -r backend/requirements.txt --format=markdown || true
 
       - name: Node dependency audit
-        working-directory: frontend
         run: |
           npm install -q
           npm audit --audit-level=high || true
