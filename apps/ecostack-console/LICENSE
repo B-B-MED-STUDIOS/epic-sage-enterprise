@@ -1,0 +1,26 @@
+PROPRIETARY LICENSE — ALL RIGHTS RESERVED
+
+Copyright (c) 2026 Built By M.E.D Studios (BBMEDS). All rights reserved.
+Founder: Matt Dowley.
+
+This repository and all source code, architecture, designs, and content
+contained within it ("the Software") constitute proprietary and confidential
+sovereign IP of Built By M.E.D Studios, governed under the UNI-CHARTER
+doctrine of the BBMEDS ecosystem.
+
+No part of the Software may be copied, modified, merged, published,
+distributed, sublicensed, sold, or otherwise disclosed to any third party
+without the prior express written permission of Built By M.E.D Studios,
+except where such permission is explicitly granted under a separate,
+signed licensing agreement (e.g. a PlatformCo/OpCo intercompany license
+or a customer deployment agreement).
+
+This is a demonstration/base-model build. It is not licensed under any
+open-source license (MIT, Apache, GPL, or otherwise). Third-party software
+components used to build this application retain their own original
+licenses — see THIRD-PARTY-LICENSES.md for the full attribution and
+license report.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
