@@ -13,6 +13,9 @@ COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --prefer-offline --legacy-peer-deps 2>/dev/null || npm install --legacy-peer-deps
 
 COPY frontend/ ./
+# CRA inlines REACT_APP_* at build time; Railway passes service variables as build args.
+ARG REACT_APP_BACKEND_URL
+ENV REACT_APP_BACKEND_URL=$REACT_APP_BACKEND_URL
 RUN npm run build
 
 FROM nginx:alpine
