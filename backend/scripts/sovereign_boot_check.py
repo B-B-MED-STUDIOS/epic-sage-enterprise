@@ -7,7 +7,14 @@ scalar breaks on indentation — the class of failure that kept this CI red.
 """
 
 import os
+import sys
 from datetime import date
+from pathlib import Path
+
+# The script is run as `python scripts/sovereign_boot_check.py` from
+# backend/, which puts backend/scripts/ — not backend/ — on sys.path,
+# so `import app` fails without this. Insert backend/ first.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 os.environ.setdefault("AUDIT_SIGNING_KEY", "test_" + "a" * 64)
 
