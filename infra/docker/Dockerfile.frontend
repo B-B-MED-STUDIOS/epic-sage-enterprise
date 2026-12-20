@@ -5,6 +5,11 @@ FROM node:20-alpine AS build
 WORKDIR /app
 
 COPY frontend/package.json frontend/package-lock.json ./
+# --legacy-peer-deps is required: date-fns 3.6.0 conflicts with
+# react-day-picker 8.10.1's peer range (^2.28.0 || ^3.0.0). Without it
+# both `npm ci` and the `npm install` fallback fail with ERESOLVE —
+# the class of failure that kept the Docker CI job red. Same flag as
+# the CI frontend-build job.
 RUN npm ci --prefer-offline --legacy-peer-deps 2>/dev/null || npm install --legacy-peer-deps
 
 COPY frontend/ ./
