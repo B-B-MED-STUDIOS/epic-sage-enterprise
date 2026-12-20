@@ -1,0 +1,15 @@
+# EPIC // S.A.G.E backend — built from the repo root (CI docker-build job).
+# Env-driven config only: AUDIT_SIGNING_KEY, API_TOKEN, DATABASE_URL etc.
+# come from the environment (see backend/.env.example). No secrets baked in.
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY backend/requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY backend/ ./
+
+EXPOSE 8000
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
