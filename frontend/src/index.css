@@ -1,0 +1,165 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    color-scheme: dark;
+}
+
+html, body, #root {
+    background: #0A0908;
+    color: #FDFBF7;
+}
+
+body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #0A0908;
+    color: #FDFBF7;
+    overflow-x: hidden;
+}
+
+/* Custom selection */
+::selection {
+    background: #DFFF00;
+    color: #0A0908;
+}
+
+/* Subtle film grain */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.045;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.9'/></svg>");
+}
+
+/* Type utilities */
+.font-serif-display { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; letter-spacing: -0.015em; }
+.font-mono-tech { font-family: 'JetBrains Mono', 'Courier New', monospace; }
+.font-sans-body { font-family: 'Inter', sans-serif; }
+
+.tracking-meta { letter-spacing: 0.22em; text-transform: uppercase; }
+
+.bbm-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, #70381B 20%, #D4AF37 50%, #70381B 80%, transparent 100%);
+    opacity: 0.7;
+}
+
+.bbm-rule {
+    height: 1px;
+    background: #3E2723;
+}
+
+.bbm-pulse {
+    box-shadow: 0 0 0 0 rgba(223,255,0,0.6);
+    animation: bbm-pulse-ring 1.6s cubic-bezier(0.4,0,0.6,1) infinite;
+}
+
+@keyframes bbm-pulse-ring {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(223,255,0,0.55); }
+    70% { box-shadow: 0 0 0 9px rgba(223,255,0,0); }
+}
+
+.bbm-scanline {
+    background-image: repeating-linear-gradient(
+        180deg,
+        rgba(255,251,247,0.04) 0px,
+        rgba(255,251,247,0.04) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+}
+
+.bbm-paper {
+    background-color: #14110F;
+    background-image:
+        radial-gradient(at 12% 20%, rgba(212,175,55,0.06) 0px, transparent 50%),
+        radial-gradient(at 80% 80%, rgba(74,14,14,0.18) 0px, transparent 50%);
+}
+
+.bbm-link-underline {
+    position: relative;
+}
+.bbm-link-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -3px;
+    width: 100%;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .35s cubic-bezier(.2,.7,.2,1);
+}
+.bbm-link-underline:hover::after { transform: scaleX(1); }
+
+/* Marquee */
+.bbm-marquee {
+    display: flex;
+    width: max-content;
+    animation: bbm-marquee 60s linear infinite;
+}
+@keyframes bbm-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+/* Drop cap */
+.bbm-dropcap::first-letter {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 4.5em;
+    line-height: 0.85;
+    float: left;
+    padding: 0.05em 0.12em 0 0;
+    color: #D4AF37;
+}
+
+/* Subtle reveal */
+.bbm-reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    animation: bbm-reveal 0.9s cubic-bezier(.2,.7,.2,1) forwards;
+}
+@keyframes bbm-reveal {
+    to { opacity: 1; transform: none; }
+}
+
+@layer base {
+    :root {
+        --background: 24 8% 4%;
+        --foreground: 36 38% 98%;
+        --card: 24 10% 7%;
+        --card-foreground: 36 38% 98%;
+        --popover: 24 10% 7%;
+        --popover-foreground: 36 38% 98%;
+        --primary: 4 100% 60%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 24 10% 12%;
+        --secondary-foreground: 36 38% 98%;
+        --muted: 24 8% 14%;
+        --muted-foreground: 30 8% 65%;
+        --accent: 68 100% 50%;
+        --accent-foreground: 0 0% 6%;
+        --destructive: 0 75% 45%;
+        --destructive-foreground: 0 0% 98%;
+        --border: 22 41% 19%;
+        --input: 22 41% 19%;
+        --ring: 4 100% 60%;
+        --radius: 0rem;
+    }
+}
+
+@layer base {
+    * { @apply border-border; }
+    body { @apply bg-background text-foreground; }
+}
