@@ -1,0 +1,53 @@
+{
+  "user": {
+    "user_id": "U-10492",
+    "name": "Anonymous User",
+    "risk_score_initial": 42,
+    "risk_score_final": 78,
+    "signals": [
+      "Spend velocity spike",
+      "Loss chasing",
+      "Late-night sessions"
+    ],
+    "timestamp": "2026-04-01T10:42:00Z"
+  },
+  "timeline": [
+    { "time": "22:04", "event": "Session start", "type": "neutral" },
+    { "time": "22:11", "event": "Deposit: $400", "type": "warn" },
+    { "time": "22:19", "event": "Loss event — $380", "type": "danger" },
+    { "time": "22:23", "event": "Immediate re-deposit: $600", "type": "danger" },
+    { "time": "22:31", "event": "Loss event — $570", "type": "danger" },
+    { "time": "22:34", "event": "Risk score threshold crossed: 78", "type": "danger" }
+  ],
+  "epic_decision": {
+    "decision_id": "D-8891",
+    "classification": "High Risk",
+    "confidence": 0.91,
+    "recommendation": "Protective Lock",
+    "rationale": [
+      "Escalating spend velocity",
+      "Repeated loss chasing",
+      "Circadian disruption"
+    ]
+  },
+  "sage_enforcement": {
+    "policy": "Harm Minimisation Protocol v1.3",
+    "rule": "Section 4.2 — Escalating Risk",
+    "action": "72-hour Lock",
+    "compliance": "Enforced"
+  },
+  "agents": [
+    { "name": "IntelligenceAgent", "label": "Intelligence Agent", "status": "completed", "detail": "Behavioural pattern analysis complete" },
+    { "name": "GovernanceAgent",   "label": "Governance Agent",   "status": "completed", "detail": "Policy enforcement rules applied" },
+    { "name": "NotificationAgent", "label": "Notification Agent", "status": "completed", "detail": "User notified via registered channel" },
+    { "name": "AuditAgent",        "label": "Audit Agent",        "status": "completed", "detail": "Immutable log entry written" }
+  ],
+  "audit_log": [
+    { "timestamp": "2026-04-01T10:42:00Z", "agent": "IntelligenceAgent", "action": "Behavioural analysis initiated",  "decision_id": "D-8891", "status": "Completed" },
+    { "timestamp": "2026-04-01T10:42:04Z", "agent": "IntelligenceAgent", "action": "High Risk classification returned", "decision_id": "D-8891", "status": "Completed" },
+    { "timestamp": "2026-04-01T10:42:07Z", "agent": "GovernanceAgent",   "action": "Policy Section 4.2 matched",        "decision_id": "D-8891", "status": "Completed" },
+    { "timestamp": "2026-04-01T10:42:09Z", "agent": "GovernanceAgent",   "action": "72-hour lock enforcement triggered",  "decision_id": "D-8891", "status": "Completed" },
+    { "timestamp": "2026-04-01T10:42:11Z", "agent": "NotificationAgent", "action": "User notification dispatched",      "decision_id": "D-8891", "status": "Completed" },
+    { "timestamp": "2026-04-01T10:43:12Z", "agent": "AuditAgent",        "action": "Protective Lock Applied",           "decision_id": "D-8891", "status": "Completed" }
+  ]
+}
