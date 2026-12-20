@@ -103,7 +103,7 @@ const Home = () => {
           chapter="II"
           eyebrow="THE PLATFORM SUITE"
           title={<>A single sovereign stack. <span className="italic text-bbm-brass">Eleven instruments.</span></>}
-          lead="From the ethical reasoning core of EPIC™ down to the sensor-rich field robotics of UNI-BALL™, every layer is engineered to be auditable, interoperable, and Australian-hosted."
+          lead="From the ethical reasoning core of EPIC™ down to the sensor-rich field robotics of UNI-ORB™, every layer is engineered to be auditable, interoperable, and Australian-hosted."
         />
 
         <div className="mt-16 grid grid-cols-12 gap-px bg-bbm-border border border-bbm-border">
