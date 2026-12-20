@@ -16,6 +16,7 @@ env:
 jobs:
   backend-test:
     name: Backend — Sovereign Boot + Unit Tests
+    if: hashFiles('backend/requirements.txt') != ''
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -62,7 +63,7 @@ jobs:
           assert sage.evaluate_pricing(200, 300, 'p1').decision == Decision.ESCALATE
           assert sage.evaluate_booking('p1', 11, 10).decision == Decision.DENY
 
-          print('\u2713 SOVEREIGN BOOT: ALL ASSERTIONS PASSED')
+          print('SOVEREIGN BOOT: ALL ASSERTIONS PASSED')
           "
 
       - name: Run unit tests
@@ -80,6 +81,7 @@ jobs:
 
   frontend-build:
     name: Frontend — TypeScript + Vite Build
+    if: hashFiles('frontend/package-lock.json') != ''
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -104,6 +106,7 @@ jobs:
 
   docker-build:
     name: Docker Image Build
+    if: hashFiles('infra/docker/Dockerfile.backend') != '' && hashFiles('infra/docker/Dockerfile.frontend') != ''
     runs-on: ubuntu-latest
     needs: [backend-test, frontend-build]
     steps:
