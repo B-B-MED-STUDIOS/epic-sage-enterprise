@@ -1,7 +1,11 @@
 import axios from "axios";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-export const API = `${BACKEND_URL}/api`;
+// The backend serves its routes at the ROOT (e.g. /epic/status) — there is
+// no /api prefix anywhere on it. This instance used to append /api, so every
+// demo call 404'd and the consoles stayed blank. The base stays at the root.
+const BACKEND_URL =
+  process.env.REACT_APP_BACKEND_URL || "http://127.0.0.1:8000";
+export const API = BACKEND_URL;
 
 export const api = axios.create({
   baseURL: API,
