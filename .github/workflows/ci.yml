@@ -40,51 +40,24 @@ jobs:
 
       - name: Sovereign boot validation
         run: |
-          if [ -f backend/app/core/config.py ]; then
-            cd backend
-            python -c "
-            import os, sys
-            os.environ.setdefault('AUDIT_SIGNING_KEY', 'test_' + 'a'*64)
-            from app.core.config import cfg
-            from app.services.governance.sage import SAGERulesEngine, Decision
-            from app.services.pricing.engine import compute_price, apply_waterfall
-            from datetime import date
-
-            # Waterfall integrity
-            w = apply_waterfall(1000.0)
-            assert abs(w.platform + w.operator + w.royalty - 1000.0) < 0.02, 'Waterfall violation'
-
-            # Pricing determinism
-            r = compute_price('test', 200.0, 10, date.today(), 0.75)
-            assert r.recommended_price > 0, 'Pricing engine failed'
-
-            # S.A.G.E rules engine
-            sage = SAGERulesEngine()
-            assert sage.evaluate_pricing(200, 250, 'p1').decision == Decision.PERMIT
-            assert sage.evaluate_pricing(200, 300, 'p1').decision == Decision.ESCALATE
-            assert sage.evaluate_booking('p1', 11, 10).decision == Decision.DENY
-
-            print('SOVEREIGN BOOT: ALL ASSERTIONS PASSED')
-            "
+          if [ -f backend/scripts/sovereign_boot_check.py ]; then
+            cd backend && python scripts/sovereign_boot_check.py
           else
             echo "No backend code yet — skipping (scaffold mode)"
           fi
 
       - name: Run unit tests
         run: |
-          if [ -d backend/tests ] && [ "$(ls backend/tests/)" ]; then
-            cd backend && pytest tests/ -v --tb=short
+          if [ -d backend/tests ]; then
+            cd backend && python -m pytest tests/ -v
           else
             echo "No tests yet — skipping (scaffold mode)"
           fi
 
-      - name: Ruff lint
+      - name: Ruff lint check
         run: |
-          if [ -d backend/app ]; then
-            pip install ruff -q
-            cd backend && ruff check app/ --output-format=github || true
-          else
-            echo "No backend code yet — skipping (scaffold mode)"
+          if [ -d backend ]; then
+            cd backend && pip install ruff -q && (ruff check . || true)
           fi
 
   frontend-build:
