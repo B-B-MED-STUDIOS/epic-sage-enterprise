@@ -1,0 +1,12 @@
+# EPIC // S.A.G.E — backend requirements
+# Sovereign Core baseline: Python 3.11+ (CI runs 3.12), FastAPI/Uvicorn.
+# Local libraries only. No external APIs in the data path, no telemetry.
+# Pinned floors, open ceilings: reproducible without freezing to stale builds.
+fastapi>=0.115,<0.120
+uvicorn[standard]>=0.30,<0.35
+sqlalchemy>=2.0,<2.1
+pydantic>=2.9,<3.0
+networkx>=3.2,<4.0
+httpx>=0.27,<0.29
+pytest>=8.3,<9.0
+ruff>=0.6,<0.8
