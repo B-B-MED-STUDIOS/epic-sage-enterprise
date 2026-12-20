@@ -17,13 +17,25 @@ jobs:
 
       - name: Python dependency audit (pip-audit)
         run: |
-          pip install pip-audit -q
-          pip-audit -r backend/requirements.txt --format=markdown || true
+          if [ -f backend/requirements.txt ]; then
+            pip install pip-audit -q
+            pip-audit -r backend/requirements.txt --format=markdown || true
+          else
+            echo "No backend/requirements.txt yet — skipping (scaffold mode)"
+          fi
 
       - name: Node dependency audit
         run: |
-          npm install -q
-          npm audit --audit-level=high || true
+          if [ -f package.json ]; then
+            npm install -q
+            npm audit --audit-level=high || true
+          elif [ -f frontend/package.json ]; then
+            cd frontend
+            npm install -q
+            npm audit --audit-level=high || true
+          else
+            echo "No package.json yet — skipping (scaffold mode)"
+          fi
 
   secret-scan:
     name: Secret Scanning
