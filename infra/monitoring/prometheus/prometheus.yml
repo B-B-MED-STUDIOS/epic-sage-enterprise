@@ -1,0 +1,10 @@
+# Minimal scrape config so the scaffold docker-compose volume mount
+# (./infra/monitoring/prometheus:/etc/prometheus) resolves.
+# No alerts, no recording rules — monitoring is not wired up yet.
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'epic-sage-backend'
+    static_configs:
+      - targets: ['backend:8000']
