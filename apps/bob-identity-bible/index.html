@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#08110f" />
+    <title>BOB Practice Studio</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23b8d89b'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia' font-size='38' fill='%2310211d'%3EB%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <button class="brand" data-view="dashboard" aria-label="Go to dashboard">
+          <span class="brand-mark">B</span>
+          <span>
+            <strong>BOB</strong>
+            <small>Practice Studio</small>
+          </span>
+        </button>
+
+        <nav class="primary-nav" aria-label="Primary navigation">
+          <button class="nav-item active" data-view="dashboard">
+            <span class="nav-icon">⌂</span><span>Dashboard</span>
+          </button>
+          <button class="nav-item" data-view="practice">
+            <span class="nav-icon">◎</span><span>Practice</span>
+          </button>
+          <button class="nav-item" data-view="library">
+            <span class="nav-icon">▤</span><span>Library</span>
+          </button>
+          <button class="nav-item" data-view="progress">
+            <span class="nav-icon">↗</span><span>Progress</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="streak-mini">
+            <span class="flame">◆</span>
+            <div><strong id="sidebarStreak">7 day</strong><small>Current streak</small></div>
+          </div>
+          <button class="profile" aria-label="Open profile">
+            <span class="avatar">JD</span>
+            <span><strong>Jordan Davis</strong><small>Medical learner</small></span>
+            <span class="chevron">›</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <button class="menu-button" id="menuButton" aria-label="Toggle navigation">☰</button>
+          <div>
+            <p class="eyebrow" id="todayDate">Sunday, December 20</p>
+            <h1 id="pageTitle">Good morning, Jordan</h1>
+          </div>
+          <div class="top-actions">
+            <button class="icon-button" id="notificationsButton" aria-label="Notifications">♢<span class="notification-dot"></span></button>
+            <button class="start-button" data-view="practice">Start practice <span>→</span></button>
+          </div>
+        </header>
+
+        <section class="view active" id="dashboardView">
+          <div class="hero-grid">
+            <article class="hero-card">
+              <div class="hero-copy">
+                <span class="status-pill"><i></i> Daily goal</span>
+                <h2>Small steps build<br />strong recall.</h2>
+                <p id="goalCopy">Complete 20 minutes of focused practice today.</p>
+                <button class="light-button" data-view="practice">Begin daily session <span>→</span></button>
+              </div>
+              <div class="goal-ring" aria-label="Daily goal progress">
+                <div class="ring-inner">
+                  <strong id="goalPercent">65%</strong>
+                  <small>complete</small>
+                </div>
+              </div>
+            </article>
+
+            <article class="focus-card">
+              <div class="card-heading">
+                <div>
+                  <p class="eyebrow">Focus session</p>
+                  <h3>Deep practice</h3>
+                </div>
+                <button class="more-button" aria-label="More options">•••</button>
+              </div>
+              <div class="timer" id="timer">25:00</div>
+              <div class="timer-controls">
+                <button class="timer-button" id="timerToggle">Start</button>
+                <button class="timer-reset" id="timerReset" aria-label="Reset timer">↺</button>
+              </div>
+            </article>
+          </div>
+
+          <section class="section-block">
+            <div class="section-heading">
+              <div><p class="eyebrow">Recommended</p><h2>Continue learning</h2></div>
+              <button class="text-button" data-view="library">View library <span>→</span></button>
+            </div>
+            <div class="course-grid" id="courseGrid"></div>
+          </section>
+
+          <section class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-icon green">✓</div>
+              <div><small>Questions answered</small><strong id="questionCount">248</strong></div>
+              <span class="trend">+18%</span>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon gold">◎</div>
+              <div><small>Current accuracy</small><strong id="accuracyStat">84%</strong></div>
+              <span class="trend">+6%</span>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon blue">◷</div>
+              <div><small>Study time</small><strong id="studyTimeStat">12.4h</strong></div>
+              <span class="trend">This week</span>
+            </article>
+          </section>
+        </section>
+
+        <section class="view" id="practiceView">
+          <div class="practice-layout">
+            <article class="practice-card">
+              <div class="practice-meta">
+                <span id="questionSubject">Cardiology</span>
+                <span id="questionNumber">Question 1 of 5</span>
+              </div>
+              <div class="progress-track"><span id="questionProgress"></span></div>
+              <h2 id="questionText"></h2>
+              <div class="answer-grid" id="answerGrid"></div>
+              <div class="feedback" id="feedback" aria-live="polite"></div>
+              <button class="primary-button" id="nextQuestion" disabled>Check answer</button>
+            </article>
+            <aside class="practice-summary">
+              <p class="eyebrow">Session</p>
+              <h3>Stay consistent</h3>
+              <div class="summary-ring">
+                <strong id="sessionScore">0%</strong>
+                <small>accuracy</small>
+              </div>
+              <dl>
+                <div><dt>Answered</dt><dd id="answeredCount">0</dd></div>
+                <div><dt>Correct</dt><dd id="correctCount">0</dd></div>
+                <div><dt>Time</dt><dd id="practiceTime">00:00</dd></div>
+              </dl>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="libraryView">
+          <div class="section-heading library-heading">
+            <div><p class="eyebrow">Knowledge base</p><h2>Your library</h2></div>
+            <div class="search-box"><span>⌕</span><input id="librarySearch" type="search" placeholder="Search topics" /></div>
+          </div>
+          <div class="library-grid" id="libraryGrid"></div>
+        </section>
+
+        <section class="view" id="progressView">
+          <div class="section-heading">
+            <div><p class="eyebrow">Last 7 days</p><h2>Learning progress</h2></div>
+          </div>
+          <div class="progress-layout">
+            <article class="chart-card">
+              <h3>Practice activity</h3>
+              <div class="chart" id="activityChart"></div>
+            </article>
+            <article class="performance-card">
+              <h3>Subject performance</h3>
+              <div id="subjectPerformance"></div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
