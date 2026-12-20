@@ -8,6 +8,7 @@ import Platforms from "@/pages/Platforms";
 import Demos from "@/pages/Demos";
 import Dossier from "@/pages/Dossier";
 import Pilot from "@/pages/Pilot";
+import UniForce from "@/pages/UniForce";
 
 function App() {
   return (
@@ -21,6 +22,7 @@ function App() {
             <Route path="/demos" element={<Demos />} />
             <Route path="/dossier" element={<Dossier />} />
             <Route path="/pilot" element={<Pilot />} />
+            <Route path="/uniforce" element={<UniForce />} />
           </Routes>
         </Layout>
       </BrowserRouter>
