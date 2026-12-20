@@ -52,7 +52,7 @@ jobs:
 
             # Waterfall integrity
             w = apply_waterfall(1000.0)
-            assert abs(w['platform'] + w['operator'] + w['royalty'] - 1000.0) < 0.02, 'Waterfall violation'
+            assert abs(w.platform + w.operator + w.royalty - 1000.0) < 0.02, 'Waterfall violation'
 
             # Pricing determinism
             r = compute_price('test', 200.0, 10, date.today(), 0.75)
