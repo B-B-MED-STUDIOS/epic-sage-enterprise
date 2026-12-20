@@ -8,6 +8,7 @@ const NAV = [
   { to: "/demos", label: "IV · Live Demos", short: "Live" },
   { to: "/dossier", label: "V · Dossier", short: "Dossier" },
   { to: "/pilot", label: "VI · Pilot Intake", short: "Pilot" },
+  { to: "/uniforce", label: "VII · UNI-FORCE", short: "UNI-FORCE" },
 ];
 
 const Navbar = () => {
