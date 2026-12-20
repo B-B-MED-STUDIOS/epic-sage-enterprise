@@ -1,17 +1,31 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 
+// S.A.G.E. ledger, wired to the routes the backend actually serves:
+//   /epicos/audit (entries) and /epicos/audit/verify (chain state).
+// The old /sage/audit endpoint does not exist. Audit entries carry no
+// previous-hash field, so the PREV column is dropped rather than faked.
 const AuditLog = () => {
   const [rows, setRows] = useState([]);
-  const [verified, setVerified] = useState(true);
+  const [verified, setVerified] = useState(null);
   const [filter, setFilter] = useState("");
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await api.get("/sage/audit", { params: { limit: 40 } });
-        setRows(res.data?.ledger || []);
-        setVerified(!!res.data?.verified);
+        const [res, ver] = await Promise.all([
+          api.get("/epicos/audit", { params: { limit: 40 } }),
+          api.get("/epicos/audit/verify"),
+        ]);
+        setRows((res.data?.entries || []).map((e) => ({
+          height: e.seq,
+          ts: e.created_at,
+          action: e.event,
+          agent: e.subsystem,
+          region: e.mode,
+          hash: e.hash,
+        })));
+        setVerified(!!ver.data?.chain_valid);
       } catch (e) {}
     };
     fetchData();
@@ -32,8 +46,8 @@ const AuditLog = () => {
         <div className="flex items-center gap-3">
           <span className="inline-block w-2 h-2 rounded-full bg-bbm-accent bbm-pulse" />
           <span className="font-mono text-[11px] tracking-meta text-bbm-text">S.A.G.E™ · GOVERNANCE LEDGER</span>
-          <span className={`font-mono text-[10px] tracking-meta ${verified ? "text-bbm-accent" : "text-red-400"}`}>
-            {verified ? "CHAIN VERIFIED" : "CHAIN BROKEN"}
+          <span className={`font-mono text-[10px] tracking-meta ${verified === null ? "text-bbm-sub" : verified ? "text-bbm-accent" : "text-red-400"}`}>
+            {verified === null ? "VERIFYING…" : verified ? "CHAIN VERIFIED" : "CHAIN BROKEN"}
           </span>
         </div>
         <input
@@ -55,7 +69,6 @@ const AuditLog = () => {
               <th className="py-2 px-4 tracking-meta text-[10px]">AGENT</th>
               <th className="py-2 px-4 tracking-meta text-[10px]">REGION</th>
               <th className="py-2 px-4 tracking-meta text-[10px]">SHA256 · TRUNC</th>
-              <th className="py-2 px-4 tracking-meta text-[10px]">PREV</th>
             </tr>
           </thead>
           <tbody>
@@ -67,14 +80,21 @@ const AuditLog = () => {
                 <td className="py-2 px-4 text-bbm-text">{r.agent}</td>
                 <td className="py-2 px-4 text-bbm-sub">{r.region}</td>
                 <td className="py-2 px-4 text-bbm-text truncate max-w-[180px]">{r.hash}</td>
-                <td className="py-2 px-4 text-bbm-sub truncate max-w-[140px]">{r.prev_hash}</td>
               </tr>
             ))}
             {!filtered.length && (
-              <tr><td colSpan={7} className="py-8 px-4 text-center text-bbm-sub">No ledger entries match filter.</td></tr>
+              <tr>
+                <td colSpan={6} className="py-8 px-4 text-center text-bbm-sub">
+                  {rows.length ? "No ledger entries match filter." : "No ledger entries yet."}
+                </td>
+              </tr>
             )}
           </tbody>
         </table>
+      </div>
+
+      <div className="border-t border-bbm-border px-5 py-3 font-mono text-[10px] tracking-meta text-bbm-sub">
+        Live from /epicos/audit · chain state from /epicos/audit/verify · previous-hash is not exposed by the /epicos/audit endpoint.
       </div>
     </div>
   );
