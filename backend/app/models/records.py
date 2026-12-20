@@ -7,7 +7,16 @@ BobContinuityRecord) carry the working state. All timestamps are
 timezone-aware (blocker R4).
 """
 
-from sqlalchemy import Boolean, Column, DateTime, Float, Integer, String, Text
+from sqlalchemy import (
+    Boolean,
+    Column,
+    DateTime,
+    Float,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 
 from app.core.database import Base
 
@@ -117,3 +126,49 @@ class BobContinuityRecord(Base):
     content_json = Column(Text, nullable=False)
     sealed = Column(Boolean, nullable=False, default=False)
     mode = Column(String(32), nullable=False, default="Default")
+
+
+class UniForceIncident(Base):
+    """One UNI-FORCE incident: a threat seen at a site, tracked open -> contained -> resolved."""
+
+    __tablename__ = "uniforce_incidents"
+
+    id = Column(Integer, primary_key=True, index=True)
+    created_at = Column(DateTime(timezone=True), nullable=False)
+    threat_id = Column(String(64), nullable=False, index=True)
+    site = Column(String(128), nullable=False, index=True)
+    description = Column(Text, nullable=False)
+    status = Column(String(32), nullable=False, default="open")  # open | contained | resolved
+
+
+class UniForceSignal(Base):
+    """One evaluated UNI-FORCE signal and the decision it produced."""
+
+    __tablename__ = "uniforce_signals"
+
+    id = Column(Integer, primary_key=True, index=True)
+    created_at = Column(DateTime(timezone=True), nullable=False)
+    signal_type = Column(String(64), nullable=False)
+    description = Column(Text, nullable=False)
+    indicators_json = Column(Text, nullable=False, default="[]")
+    site = Column(String(128), nullable=False, default="Pilot site")
+    threat_id = Column(String(64), nullable=True, index=True)
+    risk_score = Column(Integer, nullable=False, default=0)
+    risk_level = Column(String(16), nullable=False, default="low")
+    decision_record_id = Column(Integer, nullable=True)
+
+
+class UniForceChecklistState(Base):
+    """One site's done/not-done state for one posture checklist item.
+
+    Items with no row are not done. One row per (site, item_id).
+    """
+
+    __tablename__ = "uniforce_checklist_state"
+    __table_args__ = (UniqueConstraint("site", "item_id", name="uq_uniforce_site_item"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    site = Column(String(128), nullable=False, index=True)
+    item_id = Column(String(64), nullable=False, index=True)
+    done = Column(Boolean, nullable=False, default=False)
+    updated_at = Column(DateTime(timezone=True), nullable=False)
