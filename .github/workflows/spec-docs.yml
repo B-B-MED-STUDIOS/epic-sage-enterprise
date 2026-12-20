@@ -1,0 +1,38 @@
+name: Build M.E.D Sovereign Specification Documents
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/spec-pipeline/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/spec-pipeline/**'
+  workflow_dispatch:
+
+jobs:
+  generate-docs:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: docs/spec-pipeline
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Pandoc
+        run: sudo apt-get update && sudo apt-get install -y pandoc
+
+      - name: Build all documents
+        run: make all
+
+      - name: Upload All Documents
+        uses: actions/upload-artifact@v4
+        with:
+          name: med-sovereign-specs-${{ github.sha }}
+          path: docs/spec-pipeline/output/*.docx
+          retention-days: 90
+
+      - name: List generated files
+        run: ls -lh output/
