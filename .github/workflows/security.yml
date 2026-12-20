@@ -27,11 +27,11 @@ jobs:
       - name: Node dependency audit
         run: |
           if [ -f package.json ]; then
-            npm install -q
+            npm install -q --legacy-peer-deps
             npm audit --audit-level=high || true
           elif [ -f frontend/package.json ]; then
             cd frontend
-            npm install -q
+            npm install -q --legacy-peer-deps
             npm audit --audit-level=high || true
           else
             echo "No package.json yet — skipping (scaffold mode)"
