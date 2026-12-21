@@ -14,7 +14,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 
-from app.api import age, bob, deployment, epic, epicos, flow, register, sage, worldview
+from app.api import age, bob, deployment, epic, epicos, flow, register, sage, uniforce, worldview
 from app.core.config import cfg
 from app.core.database import init_db
 
@@ -54,6 +54,7 @@ app.include_router(bob.router)
 app.include_router(deployment.router)
 app.include_router(register.router)
 app.include_router(age.router)
+app.include_router(uniforce.router)
 
 
 @app.get("/health")

@@ -8,24 +8,45 @@ const Stat = ({ label, value, accent }) => (
   </div>
 );
 
+// EPIC console, wired to the routes the backend actually serves:
+//   /epic/status, /epic/events, /epic/allocations, /worldview/api/summary,
+//   /epicos/status.
+// The old /epic/metrics endpoint does not exist, and neither do per-region
+// telemetry, latency or throughput figures — this console shows only what the
+// backend actually returns, and says so where a figure is not served yet.
 const EpicConsole = () => {
-  const [data, setData] = useState(null);
+  const [status, setStatus] = useState(null);
+  const [events, setEvents] = useState([]);
+  const [allocations, setAllocations] = useState([]);
+  const [summary, setSummary] = useState(null);
+  const [epicos, setEpicos] = useState(null);
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
     let mounted = true;
     const fetchData = async () => {
-      try {
-        const res = await api.get("/epic/metrics");
-        if (mounted) setData(res.data);
-      } catch (e) {
-        // silent
-      }
+      const [s, e, a, w, o] = await Promise.allSettled([
+        api.get("/epic/status"),
+        api.get("/epic/events", { params: { limit: 50 } }),
+        api.get("/epic/allocations", { params: { limit: 50 } }),
+        api.get("/worldview/api/summary"),
+        api.get("/epicos/status"),
+      ]);
+      if (!mounted) return;
+      if (s.status === "fulfilled") setStatus(s.value.data);
+      if (e.status === "fulfilled") setEvents(e.value.data?.events || []);
+      if (a.status === "fulfilled") setAllocations(a.value.data?.allocations || []);
+      if (w.status === "fulfilled") setSummary(w.value.data);
+      if (o.status === "fulfilled") setEpicos(o.value.data);
     };
     fetchData();
     const id = setInterval(() => { setTick((t) => t + 1); fetchData(); }, 4000);
     return () => { mounted = false; clearInterval(id); };
   }, []);
+
+  const counts = summary?.counts || {};
+  const latestEvent = events[0];
+  const loaded = status || summary || epicos;
 
   return (
     <div data-testid="demo-epic-console" className="border border-bbm-border bg-bbm-bg">
@@ -36,76 +57,82 @@ const EpicConsole = () => {
           <span className="font-mono text-[10px] tracking-meta text-bbm-sub">tick {tick}</span>
         </div>
         <div className="font-mono text-[10px] tracking-meta text-bbm-sub">
-          {data ? new Date(data.timestamp).toLocaleTimeString() : "—"}
+          {latestEvent ? new Date(latestEvent.created_at).toLocaleTimeString() : "—"}
         </div>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-bbm-border">
-        <Stat label="SYS.AUTH" value={data?.sys_auth || "—"} accent />
-        <Stat label="UPTIME · DAYS" value={data?.uptime_days || "—"} />
-        <Stat label="p95 LATENCY · MS" value={data?.p95_latency_ms || "—"} />
-        <Stat label="THROUGHPUT · RPS" value={data?.throughput_rps?.toLocaleString() || "—"} />
-        <Stat label="ACTIVE AGENTS" value={data?.active_agents || "—"} accent />
-        <Stat label="COMPLIANCE %" value={data?.compliance_score || "—"} />
-        <Stat label="OPEN DIRECTIVES" value={data?.open_directives ?? "—"} />
-        <Stat label="AUDIT CHAIN HEIGHT" value={data?.audit_chain_height?.toLocaleString() || "—"} />
+        <Stat label="SERVICE" value={status?.service || "—"} accent />
+        <Stat label="STATUS" value={status?.status || "—"} />
+        <Stat label="MODE" value={epicos?.mode || "—"} />
+        <Stat label="CERTIFICATION" value={status?.certification || "—"} />
+        <Stat label="EVENTS RECORDED" value={counts.events ?? "—"} accent />
+        <Stat label="ALLOCATIONS" value={counts.allocations ?? "—"} />
+        <Stat label="DECISIONS SEALED" value={counts.decisions ?? "—"} />
+        <Stat label="AUDIT ENTRIES" value={counts.audit_entries ?? "—"} />
+        <Stat label="LGAS PLANNED" value={counts.lgas_planned ?? "—"} />
+        <Stat label="LGAS DEPLOYED" value={counts.lgas_deployed ?? "—"} />
+        <Stat label="AUDIT CHAIN" value={epicos ? (epicos.chain_valid ? "VERIFIED" : "BROKEN") : "—"} accent />
+        <Stat label="DATA RESIDENCY" value={epicos?.data_residency || "—"} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 border-t border-bbm-border">
         <div className="p-6 border-r border-bbm-border">
-          <div className="font-mono text-[10px] tracking-meta text-bbm-brass mb-4">REGIONAL OPERATIONS</div>
-          <table className="w-full text-left">
-            <thead>
-              <tr className="font-mono text-[10px] tracking-meta text-bbm-sub">
-                <th className="py-2">CODE</th><th>REGION</th><th>AGENTS</th><th>STATUS</th>
-              </tr>
-            </thead>
-            <tbody className="font-mono text-xs text-bbm-text">
-              {(data?.regions || []).map((r) => (
-                <tr key={r.code} className="border-t border-bbm-border/60">
-                  <td className="py-2 text-bbm-brass">{r.code}</td>
-                  <td>{r.label}</td>
-                  <td>{r.agents}</td>
-                  <td>
-                    <span className={`inline-flex items-center gap-2 ${r.status === "GREEN" ? "text-bbm-accent" : "text-amber-400"}`}>
-                      <span className={`w-1.5 h-1.5 rounded-full ${r.status === "GREEN" ? "bg-bbm-accent" : "bg-amber-400"}`} />
-                      {r.status}
-                    </span>
-                  </td>
+          <div className="font-mono text-[10px] tracking-meta text-bbm-brass mb-4">RECENT EVENTS · LIVE FROM /epic/events</div>
+          {events.length ? (
+            <table className="w-full text-left">
+              <thead>
+                <tr className="font-mono text-[10px] tracking-meta text-bbm-sub">
+                  <th className="py-2">NODE</th><th>TYPE</th><th>VALUE</th><th>PRESSURE</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="font-mono text-xs text-bbm-text">
+                {events.slice(0, 10).map((ev) => (
+                  <tr key={ev.id} className="border-t border-bbm-border/60">
+                    <td className="py-2 text-bbm-brass">{ev.node_id}</td>
+                    <td>{ev.event_type}</td>
+                    <td>{ev.value}</td>
+                    <td>{ev.pressure_after}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <div className="font-mono text-xs text-bbm-sub py-4">No events recorded yet.</div>
+          )}
         </div>
         <div className="p-6 bbm-scanline">
-          <div className="font-mono text-[10px] tracking-meta text-bbm-brass mb-4">DECISION FLOW · LAST 60M</div>
-          <div className="space-y-2 font-mono text-[11px]">
-            <div className="flex justify-between text-bbm-text">
-              <span>DECISIONS PROCESSED</span><span className="text-bbm-accent">{data?.decisions_last_60m ?? "—"}</span>
+          <div className="font-mono text-[10px] tracking-meta text-bbm-brass mb-4">RECENT ALLOCATIONS · LIVE FROM /epic/allocations</div>
+          {allocations.length ? (
+            <div className="space-y-2 font-mono text-[11px]">
+              {allocations.slice(0, 8).map((al) => (
+                <div key={al.id} className="flex justify-between text-bbm-text">
+                  <span>{al.from_node} → {al.to_node} · {al.resource_type}</span>
+                  <span className="text-bbm-accent">qty {al.quantity} · P{al.priority}</span>
+                </div>
+              ))}
             </div>
-            <div className="flex justify-between text-bbm-text">
-              <span>HUMAN OVERRIDES</span><span>{data?.overrides_last_60m ?? "—"}</span>
-            </div>
-            <div className="flex justify-between text-bbm-text">
-              <span>POLICY ADHERENCE</span><span className="text-bbm-accent">≥ 99.94%</span>
-            </div>
-            <div className="flex justify-between text-bbm-sub">
-              <span>EAMP HANDSHAKES / S</span><span>1,287</span>
-            </div>
-            <div className="flex justify-between text-bbm-sub">
-              <span>SEALED AUDIT BLOCKS</span><span>{data?.audit_chain_height?.toLocaleString()}</span>
-            </div>
-          </div>
+          ) : (
+            <div className="font-mono text-xs text-bbm-sub py-4">No allocations recorded yet.</div>
+          )}
 
           <div className="mt-6 border border-bbm-border bg-bbm-surface p-4">
-            <div className="font-mono text-[10px] tracking-meta text-bbm-brass mb-2">ETHICAL FILTER · PASSTHROUGH</div>
+            <div className="font-mono text-[10px] tracking-meta text-bbm-brass mb-2">AUDIT CHAIN · LIVE FROM /epicos/status</div>
             <div className="font-mono text-[11px] text-bbm-text leading-relaxed">
-              All decisions passed through <span className="text-bbm-accent">EPIC.ETHICS.v4</span> with
-              policy hash <span className="text-bbm-brass">SAGE-AU-2026.04.04</span>. No silent overrides
-              detected in the last <span className="text-bbm-accent">14,217s</span>.
+              {epicos ? (
+                <>Chain {epicos.chain_valid ? "verified" : "broken"} · {epicos.audit_entries} audit entries · {epicos.decisions} decisions sealed. Data residency {epicos.data_residency}.</>
+              ) : (
+                "Chain state not loaded yet."
+              )}
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="border-t border-bbm-border px-5 py-3 font-mono text-[10px] tracking-meta text-bbm-sub">
+        {!loaded
+          ? "Waiting for the backend…"
+          : "Latency, throughput and per-region telemetry are not served by the backend yet — this console shows only what the backend actually returns."}
       </div>
     </div>
   );
